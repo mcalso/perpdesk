@@ -88,6 +88,8 @@ export interface Flash {
   themes?: string[]
   sentiment?: '' | 'bullish' | 'bearish' | 'neutral' | 'mixed'
   importance?: number
+  /** flash 快讯 / article 长文章（解读，滞后于快讯）；推广导读后端已过滤 */
+  kind?: string
 }
 
 export interface NewsStatus {

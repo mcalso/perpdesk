@@ -25,6 +25,7 @@ def _row(r: dict) -> dict:
         "themes": r.get("themes") or [],
         "sentiment": r.get("sentiment") or "",
         "importance": r.get("importance") or 0,
+        "kind": r.get("kind") or "flash",
     }
 
 

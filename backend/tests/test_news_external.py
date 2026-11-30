@@ -85,3 +85,16 @@ def test_tags_joined_and_theme_filter(ext_db):
     # "只看重要" = 源站标记重要 或 大模型判为重大
     assert [r["id"] for r in external.page(important_only=True)] == [3, 1]
     assert [r["id"] for r in external.page(theme="exchange_notice", symbols=["XIAOMIUSDT"])] == [2]
+
+
+def test_promo_hidden_and_kind_returned(ext_db):
+    c = sqlite3.connect(config.NEWS_DB)
+    c.execute("ALTER TABLE news ADD COLUMN kind TEXT NOT NULL DEFAULT 'flash'")
+    c.execute("UPDATE news SET kind = 'promo' WHERE id = 3")
+    c.execute("UPDATE news SET kind = 'article' WHERE id = 2")
+    c.commit()
+    c.close()
+    external._local.__dict__.clear()
+    rows = external.page()
+    assert [r["id"] for r in rows] == [2, 1]                  # 推广不返回
+    assert {r["id"]: r["kind"] for r in rows} == {2: "article", 1: "flash"}
