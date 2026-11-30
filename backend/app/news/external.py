@@ -39,6 +39,10 @@ def _has_tags(c: sqlite3.Connection) -> bool:
     return row is not None
 
 
+def _has_kind(c: sqlite3.Connection) -> bool:
+    return any(r[1] == "kind" for r in c.execute("PRAGMA table_info(news)"))
+
+
 def page(limit: int = 50, before: int | None = None, important_only: bool = False,
          symbols: list[str] | None = None, theme: str | None = None) -> list[dict[str, Any]]:
     """与 db.page_flashes 同样的语义：按时间倒序，before 为上一页最后一条的 ts。
@@ -46,6 +50,9 @@ def page(limit: int = 50, before: int | None = None, important_only: bool = Fals
     news-collector 给每条资讯打了事件主题标签（news_tag / news_theme 表）时一并返回：
     themes / sentiment / scope / importance。"只看重要"同时包含源站标记的重要和
     大模型判为重大（importance = 3）的。theme 按主题筛选。
+
+    news.kind 区分快讯 / 长文章 / 推广导读（金十快讯流里混着金十期货 App 的推广），
+    推广不返回。
     """
     c = _conn()
     tags = _has_tags(c)
@@ -53,6 +60,8 @@ def page(limit: int = 50, before: int | None = None, important_only: bool = Fals
                     "t.importance AS t_importance" if tags else "")
     joins = " LEFT JOIN news_tag t ON t.news_id = n.id AND t.status = 'ok'" if tags else ""
     where, args = [], []
+    if _has_kind(c):
+        where.append("n.kind != 'promo'")
     if symbols:
         joins = f" JOIN news_symbol s ON s.news_id = n.id{joins}"
         where.append(f"s.symbol IN ({','.join('?' * len(symbols))})")

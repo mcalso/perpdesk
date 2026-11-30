@@ -229,6 +229,9 @@ export default function News() {
                     {status && status.sources.length > 1 && (
                       <span className="tag">{SRC_LABEL[f.source] ?? f.source}</span>
                     )}
+                    {f.kind === 'article' && (
+                      <span className="tag" title="长文章 / 解读，通常晚于对应的快讯">文章</span>
+                    )}
                     {f.symbols.map((s) => (
                       <button key={s} className="flash-sym" title={`查看 ${s} 图表`}
                               onClick={() => nav(`/chart/${s}`, { viewTransition: true })}>
